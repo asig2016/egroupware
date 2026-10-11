@@ -206,6 +206,9 @@ export class EgwFrameworkApp extends LitElement
 	/** The application's content must be in an iframe instead of handled normally */
 	protected useIframe = false;
 	protected _sideboxData : any;
+	/** The application menu of _menuFor, built once per sidebox data instead of once per render */
+	private _menuPromise : Promise<TemplateResult> | null = null;
+	private _menuFor : any = null;
 	/** We've loaded something other than our set url via load(...), on refresh go back */
 	private _offUrl : boolean = false;
 
@@ -1627,19 +1630,25 @@ export class EgwFrameworkApp extends LitElement
 			return nothing;
 		}
 
-		// Sub-menus call getComputedStyle() so are expensive, defer them until later
-		const menuPromise = new Promise(async resolve =>
+		// Sub-menus call getComputedStyle() so are expensive, defer them until later - and build
+		// them once per sidebox data: a new promise on every render made until() drop the menu and
+		// create every sl-menu-item again, each with a forced style recalculation of its own
+		if(this._menuFor !== this._sideboxData || !this._menuPromise)
 		{
-			await this.loadingPromise;
-			setTimeout(() =>
+			const sideboxData = this._menuFor = this._sideboxData;
+			this._menuPromise = new Promise(async resolve =>
 			{
-				resolve(
-					html`${repeat(this._sideboxData, (menu) => menu['menu_name'], this._applicationMenuItemTemplate.bind(this))}`
-				);
+				await this.loadingPromise;
+				setTimeout(() =>
+				{
+					resolve(
+						html`${repeat(sideboxData, (menu) => menu['menu_name'], this._applicationMenuItemTemplate.bind(this))}`
+					);
+				});
 			});
-		});
+		}
 
-		return html`${until(menuPromise, nothing)}`;
+		return html`${until(this._menuPromise, nothing)}`;
 	}
 
 	/**

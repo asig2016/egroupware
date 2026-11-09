@@ -149,7 +149,7 @@ export function moveDuration(detail : CalendarEventChangeDetail) : number | stri
  *   `stylite_infolog_calendar_integration::ajax_moveInfologEvent`.
  * - invite and change_participant: `calendar.calendar_uiforms.ajax_invite` with the id, the target
  *   owners to add and, for change_participant, the source owners to remove.
- * - link: `<app>.etemplate_widget_link.ajax_link.etemplate` and the message "Linked".
+ * - link: `EGroupware\Api\Etemplate\Widget\Link::ajax_link` and the message "Linked".
  *
  * The event element shows it is loading until the server answered.  `options.cancelled` is called
  * when the request failed, the series question was not confirmed, or the server answered a move
@@ -250,7 +250,9 @@ export function saveEventChange(view : CalendarActionView, detail : CalendarEven
 			{
 				return;
 			}
-			egw.request((egw.app_name?.() || "calendar") + ".etemplate_widget_link.ajax_link.etemplate", [
+			// the namespaced class: the server refuses "<app>.etemplate_widget_link.ajax_link" (Bad Request),
+			// as the pre-namespace class belongs to no application
+			egw.request("EGroupware\\Api\\Etemplate\\Widget\\Link::ajax_link", [
 				"calendar", eventId(record), detail.links, view.getInstanceManager?.()?.etemplate_exec_id
 			]).then((result) =>
 			{

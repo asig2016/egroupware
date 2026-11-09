@@ -78,7 +78,7 @@ interface CalendarEventChangeDetail
   "Invite" or "Move to" chosen. Default: `calendar.calendar_uiforms.ajax_invite(id, targetOwner, sourceOwner)`, with
   an empty list instead of sourceOwner for `invite`.
 - `link`: entries of another application were dropped on the event. Default:
-  `<app>.etemplate_widget_link.ajax_link.etemplate("calendar", id, links, exec_id)` and the message "Linked".
+  `EGroupware\Api\Etemplate\Widget\Link::ajax_link("calendar", id, links, exec_id)` and the message "Linked".
 
 The event shows it is loading while the default saves. When nothing was saved (the series question was not confirmed,
 the request failed, or the server sent no new record), a resized event shows its old end again. The saved records

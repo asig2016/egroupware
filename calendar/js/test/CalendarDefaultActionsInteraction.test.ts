@@ -183,7 +183,8 @@ describe("calendar views: default actions", () =>
 		{
 			restore();
 		}
-		assert.strictEqual(requests[0][0], "calendar.etemplate_widget_link.ajax_link.etemplate");
+		// not "<app>.etemplate_widget_link.ajax_link", which the server refuses (Bad Request)
+		assert.strictEqual(requests[0][0], "EGroupware\\Api\\Etemplate\\Widget\\Link::ajax_link");
 		assert.deepEqual(requests[0][1].slice(0, 3), ["calendar", record.id, [{app: "infolog", id: "42"}]]);
 		assert.deepEqual(messages, ["Linked"]);
 	});

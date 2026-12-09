@@ -18,7 +18,7 @@ custom login box text color, defaults to white	preferences	el	Προσαρμογ
 custom sidebar menu active color, defaults to above color darkened	preferences	el	Προσαρμοσμένο χρώμα ενεργοποίησης μενού πλευρικής γραμμής, προεπιλογή: το παραπάνω χρώμα σε πιο σκούρα απόχρωση
 dark mode theme	preferences	el	Θέμα σκοτεινής λειτουργίας
 date format	preferences	el	Μορφή ημερομηνίας
-default	preferences	el	προκαθορισμένο
+default	preferences	el	Προκαθορισμένο
 default preferences	preferences	el	Προεπιλεγμένες προτιμήσεις
 deny following groups access to application passwords	preferences	el	Απαγόρευση πρόσβασης των ακόλουθων ομάδων σε κωδικούς πρόσβασης εφαρμογών
 deny following groups access to edit categories	admin	el	Απαγόρευση πρόσβασης στην επεξεργασία κατηγοριών στις ακόλουθες ομάδες

@@ -259,7 +259,7 @@ datetime port.<br>if using port 13, please set firewall rules appropriately befo
 day	common	el	Ημέρα
 days	common	el	ημέρες
 december	common	el	Δεκέμβριος
-default	common	el	προκαθορισμένο
+default	common	el	Προκαθορισμένο
 default category	common	el	Προεπιλεγμένη Κατηγορία
 default document to insert entries	preferences	el	Προεπιλεγμένο έγγραφο για την εισαγωγή καταχωρήσεων
 default height for the windows	common	el	Προεπιλεγμένο ύψος για τα παράθυρα
@@ -1042,3 +1042,9 @@ reset to default	common	el	Επαναφορά προεπιλογής
 reset this list to its default layout? your own settings for it will be lost.	common	el	Επαναφορά αυτής της λίστας στην προεπιλεγμένη διάταξη; Οι δικές σας ρυθμίσεις για αυτήν θα χαθούν.
 show these toolbar items helptext	common	el	Εμφάνιση αυτών των στοιχείων στη γραμμή εργαλείων (όσα χωράνε). Τα υπόλοιπα βρίσκονται στη λίστα [⋮].
 reset all to default	common	el	Επαναφορά όλων στην προεπιλογή
+force	common	el	Επιβολή
+refresh	common	el	Ανανέωση
+automatically refresh list	common	el	Αυτόματη ανανέωση της λίστας
+set these columns as the default	common	el	Ορισμός αυτών των στηλών ως προεπιλογή
+reset all user's column preferences	common	el	Επαναφορά των προτιμήσεων στηλών όλων των χρηστών
+force column preference so users cannot change it	common	el	Επιβολή της επιλογής στηλών, ώστε οι χρήστες να μην μπορούν να την αλλάξουν

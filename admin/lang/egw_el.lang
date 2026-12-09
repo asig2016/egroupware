@@ -166,7 +166,7 @@ data	admin	el	Δεδομένα
 day	admin	el	Ημέρα
 day of week<br>(0-6, 0=sun)	admin	el	Ημέρα της εβδομάδας\n(0-6, 0=Κυρ)
 db backup and restore	admin	el	DB backup και επαναφορά
-default	admin	el	προκαθορισμένο
+default	admin	el	Προκαθορισμένο
 default file system space per user	admin	el	Προεπιλεγμένο σύστημα αρχείων ανα χρήστη
 default file system space per user/group ?	admin	el	Προεπιλεγμένο σύστημα αρχείων ανα χρήστη/ομαδά;
 deinstall crontab	admin	el	Απεγκατάσταση crontab

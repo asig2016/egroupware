@@ -161,7 +161,7 @@ csv-filename	addressbook	el	Ονομα αρχείου CSV
 custom	addressbook	el	Προσαρμογή
 custom etemplate for the contactform	addressbook	el	Προσαρμογή eΤαμπλέτας για τη φόρμα επαφών
 custom fields	addressbook	el	Προσαρμοσμένα πεδία
-default	addressbook	el	προκαθορισμένο
+default	addressbook	el	Προκαθορισμένο
 default action on double-click	addressbook	el	Προεπιλεγμένη ενέργεια διπλού κλικ
 default address format	addressbook	el	Προκαθορισμένη μορφή διευθύνσεων
 default addressbook for adding contacts	addressbook	el	Προκαθορισμένο βιβλίο διευθύνσεων για προσθήκη επαφών

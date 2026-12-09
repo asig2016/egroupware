@@ -936,6 +936,9 @@ export class Et2Nextmatch extends Et2Widget(LitElement) implements et2_IInput, N
 		this.removeEventListener("dragover", this._handleFileDragOver as EventListener, true);
 		this.removeEventListener("drop", this._handleFileDrop as EventListener, true);
 		this.removeEventListener("dragleave", this._handleFileDragLeave as EventListener, true);
+		// A hard reload can still be settling - do not leave its idle timer and the listeners
+		// it watches the datagrid with behind (the cleanup of the current arming takes both)
+		this._forceFreshKnownUidsCleanup?.();
 		super.disconnectedCallback();
 	}
 

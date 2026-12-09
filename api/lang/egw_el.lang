@@ -1040,3 +1040,5 @@ zimbabwe	common	el	ΖΙΜΠΑΜΠΟΥΕ
 zoom	common	el	Εστίαση
 reset to default	common	el	Επαναφορά προεπιλογής
 reset this list to its default layout? your own settings for it will be lost.	common	el	Επαναφορά αυτής της λίστας στην προεπιλεγμένη διάταξη; Οι δικές σας ρυθμίσεις για αυτήν θα χαθούν.
+show these toolbar items helptext	common	el	Εμφάνιση αυτών των στοιχείων στη γραμμή εργαλείων (όσα χωράνε). Τα υπόλοιπα βρίσκονται στη λίστα [⋮].
+reset all to default	common	el	Επαναφορά όλων στην προεπιλογή

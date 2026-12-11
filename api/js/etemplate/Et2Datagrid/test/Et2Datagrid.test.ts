@@ -1509,6 +1509,58 @@ describe("Et2Datagrid row rendering", () =>
 	});
 
 	/**
+	 * Contract: the column layout pass leaves expanded rows alone.
+	 *
+	 * Setup: the first source column ("id") is hidden, as in lists that keep their
+	 * id column but do not show it, and one row is expanded. Then the column
+	 * visibility pass runs over the rendered rows, as it does after a column change.
+	 *
+	 * Pass: the expanded row keeps its spanning cell and the child content. Laid out
+	 * as a data row, its cell took the first source column's key and was removed
+	 * for being in a hidden column, leaving an empty row: no lines under the parent.
+	 */
+	it("keeps the expanded row's cell when the first column is hidden", async() =>
+	{
+		const host = document.createElement("div");
+		host.style.height = "360px";
+		host.style.width = "800px";
+		document.body.appendChild(host);
+
+		const el = createDatagrid();
+		el.columns = [
+			{key: "id", title: "ID", width: "4em", hidden: true},
+			{key: "label", title: "Label", width: "1fr"}
+		] as any;
+		el.templateData = {columns: el.columns} as any;
+		el.expansionConfig = {
+			isExpandable: (row) => !!row?.data?.is_parent,
+			renderExpandedContent: () => html`<button class="child-button">Child</button>`,
+			expandedRowIds: new Set(["row-0"])
+		};
+		el.setInitialRows([
+			{id: "row-0", label: "Row 0", is_parent: true},
+			{id: "row-1", label: "Row 1"}
+		]);
+		el.total = 2;
+		host.appendChild(el);
+		await el.updateComplete;
+
+		const expandedRow = await waitForExpandedRow(el, "row-0");
+		assert.isNotNull(expandedRow, "expanded container row should render");
+		assert.isNotNull(expandedRow!.querySelector("td.dg-expanded-cell"), "expanded row should render its cell");
+
+		(el as any)._applyColumnVisibilityToRenderedRows();
+		(el as any)._applyColumnLayoutToRowElement(expandedRow);
+
+		const cell = expandedRow!.querySelector("td.dg-expanded-cell");
+		assert.isNotNull(cell, "the column layout pass must not remove the expanded row's cell");
+		assert.isFalse(cell!.hasAttribute("data-col-key"), "the expanded cell belongs to no column");
+		assert.isNotNull(cell!.querySelector(".child-button"), "the child content should stay in the expanded row");
+
+		host.remove();
+	});
+
+	/**
 	 * Contract: embedded child height events are handled at the direct parent
 	 * grid boundary.
 	 *

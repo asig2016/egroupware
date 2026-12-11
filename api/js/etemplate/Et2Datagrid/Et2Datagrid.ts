@@ -5524,6 +5524,13 @@ export class Et2Datagrid extends Et2Widget(LitElement)
 		{
 			return;
 		}
+		// An expanded row has no column cells: its single cell spans the row and holds the child
+		// content. Laid out like a data row it would get the first source column's key, and be
+		// removed whenever that column is hidden - leaving the expanded row empty.
+		if(row.hasAttribute("data-dg-expanded-row"))
+		{
+			return;
+		}
 		const allCells = Array.from(row.children) as HTMLElement[];
 		const metaCell = allCells.find((cell) => cell.getAttribute("data-dg-meta-cell") === "1") as HTMLElement | undefined;
 		const cells = allCells.filter((cell) => cell.getAttribute("data-dg-meta-cell") !== "1");

@@ -919,10 +919,23 @@ export class Et2Toolbar extends Et2InputWidget(Et2Box)
 		return options;
 	}
 
+	/**
+	 * The items the settings dialog ticks as shown: every item it lists that the preference does not put in the menu
+	 *
+	 * An item with nothing stored is in the toolbar (_organiseChildren()), so it is ticked as well.  Taking only
+	 * the items the preference names left a toolbar of template children - nothing stored until its first save -
+	 * with nothing ticked, and OK then put every item the user did not tick into the menu.
+	 */
+	protected settingsShown() : string[]
+	{
+		return this.settingsOptions()
+			.map(option => option.value)
+			.filter(id => !this._preference[id]);
+	}
+
 	protected settingsDialog()
 	{
-		const value = Object.keys(this._preference)
-			.filter(key => !this._preference[key]);
+		const value = this.settingsShown();
 		const dialog = loadWebComponent("et2-dialog", {
 			title: this.egw().lang("toolbar settings"),
 			buttons: Et2Dialog.BUTTONS_OK_CANCEL,

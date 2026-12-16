@@ -295,6 +295,49 @@ describe("et2-toolbar", () =>
 		}
 	});
 
+	/**
+	 * The settings dialog starts with what the toolbar shows ticked
+	 *
+	 * Contract: settingsShown() - the dialog's starting value - is every item the dialog lists that the
+	 * preference does not put in the menu; an item with nothing stored is in the toolbar.
+	 * Setup: a toolbar of template children plus one action with defaultInList, first with nothing
+	 * stored, then with one child stored as "in the menu" and the action as "in the toolbar".
+	 * Pass: with nothing stored all children are ticked and the defaultInList action is not; with the
+	 * stored map, the stored choices.  Only the stored entries ticked means a first OK puts every
+	 * item the user did not tick into the menu.
+	 */
+	it("ticks in its settings what the toolbar shows, also with nothing stored", async() =>
+	{
+		const original = (window as any).egw.preference;
+		let stored : any = undefined;
+		(window as any).egw.preference = () => stored;
+		const create = async() =>
+		{
+			const el = await fixture<any>(html`
+                <et2-toolbar>
+                    <et2-button id="first" label="First"></et2-button>
+                    <et2-button id="second" label="Second"></et2-button>
+                </et2-toolbar>
+			`);
+			el.id = "settingsShownTest";
+			el.actions = {optional: {id: "optional", caption: "Optional", defaultInList: true}};
+			await el.updateComplete;
+			return el;
+		};
+		try
+		{
+			assert.sameMembers((await create()).settingsShown(), ["first", "second"],
+				"nothing stored: every child, not the defaultInList action");
+
+			stored = {second: true, optional: false};
+			assert.sameMembers((await create()).settingsShown(), ["first", "optional"], "the stored choices");
+		}
+		finally
+		{
+			(window as any).egw.preference = original;
+		}
+	});
+
 	it('hides controls based on preference', async() =>
 	{
 		// Stub egw().preference

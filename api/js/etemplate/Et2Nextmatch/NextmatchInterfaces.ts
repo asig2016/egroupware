@@ -141,6 +141,9 @@ export interface NextmatchDataProviderHost
 	/** App settings bag; read for `dataStorePrefix` and `row_id`. */
 	readonly settings? : Record<string, any>;
 
+	/** A refresh of several rows is one request (Et2Nextmatch.batchRefresh); absent is one request per row. */
+	readonly batchRefresh? : boolean;
+
 	/** DOM/widget-tree access the provider uses to push select-options at sibling widgets. */
 	closest(selector : string) : Element | null;
 

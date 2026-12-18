@@ -345,6 +345,16 @@ export class Et2Nextmatch extends Et2Widget(LitElement) implements et2_IInput, N
 	lazy : boolean = false;
 
 	/**
+	 * A refresh of several rows asks the server for them in one request (Et2NextmatchDataProvider.refresh())
+	 *
+	 * Without it each row is a request of its own. For a list whose get_rows() answers a refresh of several rows -
+	 * the ids come as an array in `col_filter[<row_id>]` - and does not count on getting one: a row it leaves out
+	 * is taken as gone from the list.
+	 */
+	@property({type: Boolean, attribute: "batch-refresh"})
+	batchRefresh : boolean = false;
+
+	/**
 	 * Field / column that holds Modified date for entries.
 	 * Used for smart refresh.
 	 *

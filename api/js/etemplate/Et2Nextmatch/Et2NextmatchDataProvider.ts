@@ -789,9 +789,140 @@ export class Et2NextmatchDataProvider implements Et2DatagridDataProvider, Reacti
 			return {rows: [], removedRowIds: []};
 		}
 
+		// one request for several rows, where the list says its get_rows() answers them (Et2Nextmatch.batchRefresh)
+		if(normalizedIds.length > 1 && this.host.batchRefresh)
+		{
+			return this._mergeRefreshResults(await this._refreshRows(normalizedIds, type, execId, widgetId, filters));
+		}
 		const results = await Promise.all(
 			normalizedIds.map((rowId) => this._refreshSingleRow(rowId, type, execId, widgetId, filters))
 		);
 		return this._mergeRefreshResults(results);
+	}
+
+	/**
+	 * Most rows asked for in one refresh request (_refreshRows()): a list scrolled far has thousands loaded, and a
+	 * get_rows() does per row work as for a page
+	 */
+	static readonly REFRESH_BATCH_SIZE = 100;
+
+	/**
+	 * Refresh several rows, REFRESH_BATCH_SIZE in one request
+	 *
+	 * A row already being refreshed shares that request (_inFlightRefreshes, as _refreshSingleRow() does), and every
+	 * row of a request is registered there with its own result, so a single-row refresh of it joins the request.
+	 */
+	private _refreshRows(
+		normalizedIds : string[],
+		type : Et2DatagridUpdateType,
+		execId : string,
+		widgetId : string,
+		filters : Record<string, any>
+	) : Promise<Et2DatagridRefreshResult[]>
+	{
+		const results : Promise<Et2DatagridRefreshResult>[] = [];
+		const toFetch : string[] = [];
+		for(const normalizedId of normalizedIds)
+		{
+			const existingRefresh = this._inFlightRefreshes.get(normalizedId);
+			if(existingRefresh)
+			{
+				results.push(existingRefresh);
+			}
+			else
+			{
+				toFetch.push(normalizedId);
+			}
+		}
+		for(let i = 0; i < toFetch.length; i += Et2NextmatchDataProvider.REFRESH_BATCH_SIZE)
+		{
+			const chunk = toFetch.slice(i, i + Et2NextmatchDataProvider.REFRESH_BATCH_SIZE);
+			const batch = this._fetchRefreshBatch(chunk, type, execId, widgetId, filters);
+			for(const normalizedId of chunk)
+			{
+				const rowRefresh = batch.then((byId) => byId.get(normalizedId) ?? {rows: [], removedRowIds: [normalizedId]})
+					.finally(() =>
+					{
+						if(this._inFlightRefreshes.get(normalizedId) === rowRefresh)
+						{
+							this._inFlightRefreshes.delete(normalizedId);
+						}
+					});
+				this._inFlightRefreshes.set(normalizedId, rowRefresh);
+				results.push(rowRefresh);
+			}
+		}
+		return Promise.all(results);
+	}
+
+	/**
+	 * One refresh request for several rows: the result of each, by its normalized id
+	 *
+	 * Whether a row still exists comes from the rows the server answered (`order`), not from `total` as for one row.
+	 * Those it left out egw.dataFetch() took out of the cache (refresh context) and are reported removed.
+	 */
+	private _fetchRefreshBatch(
+		normalizedIds : string[],
+		type : Et2DatagridUpdateType,
+		execId : string,
+		widgetId : string,
+		filters : Record<string, any>
+	) : Promise<Map<string, Et2DatagridRefreshResult>>
+	{
+		const bareRowIds = normalizedIds.map((normalizedId) => this.toProviderRowId(normalizedId));
+		return new Promise<Map<string, Et2DatagridRefreshResult>>((resolve, reject) =>
+		{
+			try
+			{
+				const fetchPromise = this.host.egw().dataFetch(
+					execId,
+					// num_rows: without, the server answers its first page only (Nextmatch::INITIAL_ROWS), and every row
+					// past it would be taken as gone
+					{refresh: bareRowIds, start: 0, num_rows: bareRowIds.length},
+					filters,
+					widgetId,
+					(response : any) =>
+					{
+						const byId = new Map<string, Et2DatagridRefreshResult>();
+						if(!this.host.getParent())
+						{
+							// The owning template was torn down while the request was in flight.
+							normalizedIds.forEach((normalizedId) => byId.set(normalizedId, {rows: [], removedRowIds: []}));
+							resolve(byId);
+							return;
+						}
+						if(response?.rows)
+						{
+							this.processAdditionalData(response.rows);
+						}
+						const answered = new Set<string>((Array.isArray(response?.order) ? response.order : [])
+							.map((uid : string) => this.normalizeRowId(uid, true)));
+						for(const normalizedId of normalizedIds)
+						{
+							const refreshedRow = answered.has(normalizedId) ? this._cachedRow(normalizedId) : null;
+							if(refreshedRow)
+							{
+								// kept in the cache until rendered, see _refreshSingleRow()
+								this._retainRow(normalizedId, execId, widgetId);
+								byId.set(normalizedId, {rows: [refreshedRow], removedRowIds: []});
+							}
+							else
+							{
+								byId.set(normalizedId, {rows: [], removedRowIds: [normalizedId]});
+							}
+						}
+						resolve(byId);
+					},
+					{type, prefix: this.getDataStorePrefix()},
+					bareRowIds
+				);
+				// a failed request never calls the callback above, see _refreshSingleRow()
+				fetchPromise?.catch(reject);
+			}
+			catch(e)
+			{
+				reject(e);
+			}
+		});
 	}
 }

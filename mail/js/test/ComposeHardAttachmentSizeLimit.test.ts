@@ -284,7 +284,7 @@ describe("MailCompose.uploadFinish() - JMAP mode merges a chunked (Tier-3) uploa
 		const widget = fakeUploadWidget();
 
 		compose.uploadFinish(widget.finish("tmp1", oneMbFile("first.pdf")), 1, undefined);
-		compose.deleteAttachment({id: "delete[tmp1]"});
+		compose.deleteAttachment(new Event("click"), {id: "delete[tmp1]"});
 		compose.uploadFinish(widget.finish("tmp2", oneMbFile("second.pdf")), 1, undefined);
 
 		const names = et2.getArrayMgr('content').data.attachments.map((a) => a.name);
@@ -333,7 +333,7 @@ describe("MailCompose.deleteAttachment() - releases the filemode lock once the f
 		et2.filemodeWidget.set_value("link");
 		et2.filemodeWidget.disabled = true;
 
-		compose.deleteAttachment({id: "delete[tmp123]"});
+		compose.deleteAttachment(new Event("click"), {id: "delete[tmp123]"});
 
 		assert.isFalse(et2.filemodeWidget.disabled);
 	});
@@ -348,7 +348,7 @@ describe("MailCompose.deleteAttachment() - releases the filemode lock once the f
 		});
 		et2.filemodeWidget.disabled = true;
 
-		compose.deleteAttachment({id: "delete[tmp1]"});
+		compose.deleteAttachment(new Event("click"), {id: "delete[tmp1]"});
 
 		assert.isTrue(et2.filemodeWidget.disabled);
 	});
